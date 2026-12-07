@@ -46,31 +46,61 @@
     gap: 14px;
   }
 
+  .top-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+
+  .random-btn {
+    padding: 10px 24px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #ffffff;
+    background-color: #2563eb;
+    border: 1px solid #1d4ed8;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    transition: background-color 0.15s ease, transform 0.1s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .random-btn:hover {
+    background-color: #1d4ed8;
+  }
+
+  .random-btn:active {
+    transform: scale(0.96);
+  }
+
   .card {
     border-radius: 14px;
     padding: 16px 18px;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-    border-left: 6px solid transparent;
+    border: 1px solid #cbd5e1;
   }
 
   .preacher {
     background-color: var(--preacher-bg);
-    border-left-color: var(--preacher-border);
+    border-color: var(--preacher-border);
   }
 
   .householder {
     background-color: var(--householder-bg);
-    border-left-color: var(--householder-border);
+    border-color: var(--householder-border);
   }
 
   .ok {
     background-color: var(--ok-bg);
-    border-left-color: var(--ok-border);
+    border-color: var(--ok-border);
   }
 
   .ng {
     background-color: var(--ng-bg);
-    border-left-color: var(--ng-border);
+    border-color: var(--ng-border);
   }
 
   .role {
@@ -204,7 +234,6 @@
     flex: 1;
   }
 
-  /* 縦持ちスマホで指が自然に届く下部左右の文字サイズボタン（＋ / － のみ） */
   .zoom-btn {
     position: fixed;
     bottom: 16px;
@@ -247,7 +276,6 @@
 
 <div class="container" id="scriptArea"></div>
 
-<!-- 縦持ちスマホで押しやすい大きめの ＋ / － ボタン（左：－、右：＋） -->
 <button class="zoom-btn minus" id="fontMinusBtn" aria-label="縮小">－</button>
 <button class="zoom-btn plus" id="fontPlusBtn" aria-label="放大">＋</button>
 
@@ -316,7 +344,7 @@
 
   let syncState = {
     isMasked: false,
-    seed: 1
+    seed: Math.floor(Math.random() * 1000000000) + 1
   };
 
   let localFontScale = 1;
@@ -418,10 +446,34 @@
     return card;
   }
 
+  function triggerRandom() {
+    syncState = {
+      isMasked: true,
+      seed: Math.floor(Math.random() * 1000000000) + 1
+    };
+    render();
+    if (!isStudent) {
+      broadcastState();
+    }
+  }
+
   function render() {
     applyFontScale();
     const area = document.getElementById("scriptArea");
     area.innerHTML = "";
+
+    const topControls = document.createElement("div");
+    topControls.className = "top-controls";
+
+    const randomBtn = document.createElement("button");
+    randomBtn.type = "button";
+    randomBtn.className = "random-btn";
+    randomBtn.textContent = "Random";
+    randomBtn.addEventListener("click", triggerRandom);
+
+    topControls.appendChild(randomBtn);
+    area.appendChild(topControls);
+
     const rng = mulberry32(syncState.seed);
 
     mainItems.forEach(item => {
@@ -486,15 +538,6 @@
   }
 
   if (!isStudent) {
-    function shuffleBlanks() {
-      syncState = {
-        isMasked: true,
-        seed: Math.floor(Math.random() * 1000000000) + 1
-      };
-      render();
-      broadcastState();
-    }
-
     function resetAll() {
       syncState = {
         ...syncState,
@@ -507,7 +550,7 @@
     document.addEventListener("keydown", (e) => {
       if (e.code === "Space") {
         e.preventDefault();
-        shuffleBlanks();
+        triggerRandom();
       } else if (e.key === "r" || e.key === "R" || e.key === "Escape") {
         resetAll();
       } else if (e.key === "+" || e.key === "=") {
