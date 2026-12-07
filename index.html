@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>印尼語練習</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --text: #1e293b;
+    --blank-color-1: #b91c1c;
+    --blank-color-2: #6d28d9;
+    --preacher-bg: #eff6ff;
+    --preacher-border: #3b82f6;
+    --preacher-tag: #1d4ed8;
+    --householder-bg: #fff7ed;
+    --householder-border: #f97316;
+    --householder-tag: #c2410c;
+    --ok-bg: #ecfdf5;
+    --ok-border: #10b981;
+    --ok-tag: #047857;
+    --ng-bg: #fefce8;
+    --ng-border: #eab308;
+    --ng-tag: #a16207;
+    --font-scale: 1;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 18px 14px 86px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .card {
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    border-left: 6px solid transparent;
+  }
+
+  .preacher {
+    background-color: var(--preacher-bg);
+    border-left-color: var(--preacher-border);
+  }
+
+  .householder {
+    background-color: var(--householder-bg);
+    border-left-color: var(--householder-border);
+  }
+
+  .ok {
+    background-color: var(--ok-bg);
+    border-left-color: var(--ok-border);
+  }
+
+  .ng {
+    background-color: var(--ng-bg);
+    border-left-color: var(--ng-border);
+  }
+
+  .role {
+    display: inline-block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+  }
+
+  .preacher .role { color: var(--preacher-tag); }
+  .householder .role { color: var(--householder-tag); }
+  .ok .role { color: var(--ok-tag); }
+  .ng .role { color: var(--ng-tag); }
+
+  .indonesian {
+    font-size: calc(clamp(1.35rem, 4.8vw, 1.9rem) * var(--font-scale));
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    line-height: 1.55;
+    word-break: break-word;
+    font-family: "Courier New", Consolas, monospace, sans-serif;
+    white-space: pre-wrap;
+  }
+
+  .line-gap {
+    margin-top: 10px;
+  }
+
+  .blank-1 {
+    display: inline-block;
+    min-width: 0.65em;
+    margin: 0 0.08em;
+    color: var(--blank-color-1);
+    font-weight: 900;
+    text-align: center;
+  }
+
+  .blank-2 {
+    display: inline-block;
+    min-width: 0.65em;
+    margin: 0 0.08em;
+    color: var(--blank-color-2);
+    font-weight: 900;
+    text-align: center;
+  }
+
+  .action-divider {
+    text-align: center;
+    padding: 10px 16px;
+    background: #e2e8f0;
+    color: #334155;
+    font-weight: 700;
+    font-size: calc(1rem * var(--font-scale));
+    border-radius: 10px;
+    letter-spacing: 0.05em;
+  }
+
+  .branch-wrapper {
+    margin-top: 6px;
+    padding-top: 14px;
+    border-top: 2px dashed #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .branch-header {
+    text-align: center;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #475569;
+    letter-spacing: 0.04em;
+  }
+
+  .branch-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  @media (max-width: 640px) {
+    .branch-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .branch-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid #e2e8f0;
+  }
+
+  .branch-col.ok-col {
+    border-color: #a7f3d0;
+    background: rgba(236, 253, 245, 0.45);
+  }
+
+  .branch-col.ng-col {
+    border-color: #fde68a;
+    background: rgba(254, 252, 232, 0.45);
+  }
+
+  .branch-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    text-align: center;
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+
+  .ok-col .branch-title {
+    background: #d1fae5;
+    color: #065f46;
+  }
+
+  .ng-col .branch-title {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  .branch-col .card {
+    margin: 0;
+    flex: 1;
+  }
+
+  /* 縦持ちスマホで指が自然に届く下部左右の文字サイズボタン（＋ / － のみ） */
+  .zoom-btn {
+    position: fixed;
+    bottom: 16px;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 1.5px solid #cbd5e1;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(6px);
+    color: #1e293b;
+    font-size: 1.65rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    z-index: 900;
+  }
+
+  .zoom-btn.minus {
+    left: 16px;
+  }
+
+  .zoom-btn.plus {
+    right: 16px;
+  }
+
+  .zoom-btn:active {
+    transform: scale(0.92);
+    background: #e2e8f0;
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="scriptArea"></div>
+
+<!-- 縦持ちスマホで押しやすい大きめの ＋ / － ボタン（左：－、右：＋） -->
+<button class="zoom-btn minus" id="fontMinusBtn" aria-label="縮小">－</button>
+<button class="zoom-btn plus" id="fontPlusBtn" aria-label="放大">＋</button>
+
+<script>
+  const mainItems = [
+    {
+      type: "preacher",
+      role: "傳道員",
+      lines: ["Halo, apa kabar?"]
+    },
+    {
+      type: "householder",
+      role: "住戶",
+      lines: ["Baik."]
+    },
+    {
+      type: "preacher",
+      role: "傳道員",
+      lines: [
+        "Saya bawa video tentang hidup bahagia.",
+        "Silakan ditonton ya."
+      ]
+    },
+    {
+      type: "action",
+      text: "▶ 播放影片"
+    },
+    {
+      type: "preacher",
+      role: "傳道員",
+      lines: ["Bagaimana? Apakah Anda mau coba belajar Alkitab?"]
+    }
+  ];
+
+  const branchData = {
+    ok: {
+      title: "情況 A：住戶同意",
+      householder: {
+        role: "住戶",
+        lines: ["Ya, mau."]
+      },
+      preacher: {
+        role: "傳道員",
+        lines: [
+          "Bagus! Mari kita belajar tentang hidup bahagia.",
+          "Menurut Anda, apa itu hidup bahagia?"
+        ]
+      }
+    },
+    ng: {
+      title: "情況 B：住戶婉拒",
+      householder: {
+        role: "住戶",
+        lines: ["Maaf, tidak."]
+      },
+      preacher: {
+        role: "傳道員",
+        lines: ["Tidak apa-apa. Terima kasih sudah menonton!"]
+      }
+    }
+  };
+
+  const params = new URLSearchParams(window.location.search);
+  const roomParam = params.get("room");
+  const isStudent = Boolean(roomParam);
+
+  let syncState = {
+    isMasked: false,
+    seed: 1
+  };
+
+  let localFontScale = 1;
+
+  function applyFontScale() {
+    document.documentElement.style.setProperty("--font-scale", String(localFontScale));
+  }
+
+  function changeLocalFontScale(delta) {
+    localFontScale = Math.min(1.65, Math.max(0.75, Number((localFontScale + delta).toFixed(2))));
+    applyFontScale();
+  }
+
+  document.getElementById("fontPlusBtn").addEventListener("click", () => changeLocalFontScale(0.1));
+  document.getElementById("fontMinusBtn").addEventListener("click", () => changeLocalFontScale(-0.1));
+
+  function mulberry32(a) {
+    return function() {
+      let t = a += 0x6D2B79F5;
+      t = Math.imul(t ^ t >>> 15, t | 1);
+      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function widenWordSpaces(sentence) {
+    return sentence.replace(/ +/g, "  ");
+  }
+
+  function maskWord(word, rng, blankClass) {
+    const letterIndices = [];
+    for (let i = 0; i < word.length; i++) {
+      if (/[a-zA-Z]/.test(word[i])) {
+        letterIndices.push(i);
+      }
+    }
+
+    const len = letterIndices.length;
+    if (len === 0) return escapeHtml(word);
+
+    const hideCount = len <= 2 ? 1 : 2;
+
+    const shuffled = [...letterIndices];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+
+    const hiddenSet = new Set(shuffled.slice(0, hideCount));
+    let result = "";
+    for (let i = 0; i < word.length; i++) {
+      if (hiddenSet.has(i)) {
+        result += `<span class="${blankClass}">_</span>`;
+      } else {
+        result += escapeHtml(word[i]);
+      }
+    }
+    return result;
+  }
+
+  function formatSentence(sentence, isMasked, rng) {
+    const widened = widenWordSpaces(sentence);
+    const parts = widened.split(/( +|-)/);
+    let wordIndex = 0;
+
+    return parts.map(part => {
+      if (/^[a-zA-Z.,!?]+$/.test(part)) {
+        const blankClass = (wordIndex % 2 === 0) ? "blank-1" : "blank-2";
+        wordIndex++;
+        return isMasked ? maskWord(part, rng, blankClass) : escapeHtml(part);
+      }
+      return escapeHtml(part);
+    }).join("");
+  }
+
+  function createCard(type, role, lines, rng) {
+    const card = document.createElement("div");
+    card.className = `card ${type}`;
+
+    const roleBadge = document.createElement("div");
+    roleBadge.className = "role";
+    roleBadge.textContent = role;
+    card.appendChild(roleBadge);
+
+    lines.forEach((line, idx) => {
+      const idDiv = document.createElement("div");
+      idDiv.className = "indonesian" + (idx > 0 ? " line-gap" : "");
+      idDiv.innerHTML = formatSentence(line, syncState.isMasked, rng);
+      card.appendChild(idDiv);
+    });
+
+    return card;
+  }
+
+  function render() {
+    applyFontScale();
+    const area = document.getElementById("scriptArea");
+    area.innerHTML = "";
+    const rng = mulberry32(syncState.seed);
+
+    mainItems.forEach(item => {
+      if (item.type === "action") {
+        const div = document.createElement("div");
+        div.className = "action-divider";
+        div.textContent = item.text;
+        area.appendChild(div);
+        return;
+      }
+      area.appendChild(createCard(item.type, item.role, item.lines, rng));
+    });
+
+    const branchWrapper = document.createElement("div");
+    branchWrapper.className = "branch-wrapper";
+
+    const branchHeader = document.createElement("div");
+    branchHeader.className = "branch-header";
+    branchHeader.textContent = "▼ 根據住戶的回答分為兩種情況 ▼";
+    branchWrapper.appendChild(branchHeader);
+
+    const grid = document.createElement("div");
+    grid.className = "branch-grid";
+
+    const okCol = document.createElement("div");
+    okCol.className = "branch-col ok-col";
+    const okTitle = document.createElement("div");
+    okTitle.className = "branch-title";
+    okTitle.textContent = branchData.ok.title;
+    okCol.appendChild(okTitle);
+    okCol.appendChild(createCard("householder", branchData.ok.householder.role, branchData.ok.householder.lines, rng));
+    okCol.appendChild(createCard("ok", branchData.ok.preacher.role, branchData.ok.preacher.lines, rng));
+
+    const ngCol = document.createElement("div");
+    ngCol.className = "branch-col ng-col";
+    const ngTitle = document.createElement("div");
+    ngTitle.className = "branch-title";
+    ngTitle.textContent = branchData.ng.title;
+    ngCol.appendChild(ngTitle);
+    ngCol.appendChild(createCard("householder", branchData.ng.householder.role, branchData.ng.householder.lines, rng));
+    ngCol.appendChild(createCard("ng", branchData.ng.preacher.role, branchData.ng.preacher.lines, rng));
+
+    grid.appendChild(okCol);
+    grid.appendChild(ngCol);
+    branchWrapper.appendChild(grid);
+
+    area.appendChild(branchWrapper);
+  }
+
+  const connections = [];
+  let peer = null;
+
+  function broadcastState() {
+    for (let i = connections.length - 1; i >= 0; i--) {
+      const conn = connections[i];
+      if (conn.open) {
+        conn.send(syncState);
+      } else {
+        connections.splice(i, 1);
+      }
+    }
+  }
+
+  if (!isStudent) {
+    function shuffleBlanks() {
+      syncState = {
+        isMasked: true,
+        seed: Math.floor(Math.random() * 1000000000) + 1
+      };
+      render();
+      broadcastState();
+    }
+
+    function resetAll() {
+      syncState = {
+        ...syncState,
+        isMasked: false
+      };
+      render();
+      broadcastState();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space") {
+        e.preventDefault();
+        shuffleBlanks();
+      } else if (e.key === "r" || e.key === "R" || e.key === "Escape") {
+        resetAll();
+      } else if (e.key === "+" || e.key === "=") {
+        e.preventDefault();
+        changeLocalFontScale(0.1);
+      } else if (e.key === "-" || e.key === "_") {
+        e.preventDefault();
+        changeLocalFontScale(-0.1);
+      }
+    });
+
+    const roomId = "id-prac-main";
+    peer = new Peer(roomId);
+
+    peer.on("connection", (conn) => {
+      connections.push(conn);
+      conn.on("open", () => {
+        conn.send(syncState);
+      });
+    });
+
+  } else {
+    function connectToHost() {
+      peer = new Peer();
+      peer.on("open", () => {
+        const conn = peer.connect(roomParam, { reliable: true });
+        conn.on("data", (data) => {
+          if (data && typeof data.isMasked === "boolean") {
+            syncState = {
+              isMasked: data.isMasked,
+              seed: typeof data.seed === "number" ? data.seed : 1
+            };
+            render();
+          }
+        });
+        conn.on("close", () => {
+          setTimeout(connectToHost, 2000);
+        });
+      });
+      peer.on("error", () => {
+        setTimeout(connectToHost, 3000);
+      });
+    }
+    connectToHost();
+  }
+
+  render();
+</script>
+
+</body>
+</html>
