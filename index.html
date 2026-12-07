@@ -50,8 +50,31 @@
     display: flex;
     justify-content: center;
     align-items: center;
+    flex-wrap: wrap;
     gap: 10px;
     margin-bottom: 4px;
+  }
+
+  .full-btn {
+    padding: 10px 22px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #ffffff;
+    background-color: #0d9488;
+    border: 1px solid #0f766e;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(13, 148, 136, 0.25);
+    transition: background-color 0.15s ease, transform 0.1s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .full-btn:hover {
+    background-color: #0f766e;
+  }
+
+  .full-btn:active {
+    transform: scale(0.96);
   }
 
   .random-btn {
@@ -457,6 +480,17 @@
     }
   }
 
+  function showFullText() {
+    syncState = {
+      ...syncState,
+      isMasked: false
+    };
+    render();
+    if (!isStudent) {
+      broadcastState();
+    }
+  }
+
   function render() {
     applyFontScale();
     const area = document.getElementById("scriptArea");
@@ -465,12 +499,19 @@
     const topControls = document.createElement("div");
     topControls.className = "top-controls";
 
+    const fullBtn = document.createElement("button");
+    fullBtn.type = "button";
+    fullBtn.className = "full-btn";
+    fullBtn.textContent = "全文表示";
+    fullBtn.addEventListener("click", showFullText);
+
     const randomBtn = document.createElement("button");
     randomBtn.type = "button";
     randomBtn.className = "random-btn";
     randomBtn.textContent = "Random";
     randomBtn.addEventListener("click", triggerRandom);
 
+    topControls.appendChild(fullBtn);
     topControls.appendChild(randomBtn);
     area.appendChild(topControls);
 
