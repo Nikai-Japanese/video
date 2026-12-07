@@ -146,9 +146,15 @@
     font-weight: 700;
     letter-spacing: 0.03em;
     line-height: 1.55;
-    word-break: break-word;
+    word-break: normal;
+    overflow-wrap: normal;
     font-family: "Courier New", Consolas, monospace, sans-serif;
-    white-space: pre-wrap;
+    white-space: normal;
+  }
+
+  .word-unit {
+    display: inline-block;
+    white-space: nowrap;
   }
 
   .line-gap {
@@ -400,10 +406,6 @@
       .replace(/>/g, "&gt;");
   }
 
-  function widenWordSpaces(sentence) {
-    return sentence.replace(/ +/g, "  ");
-  }
-
   function maskWord(word, rng, blankClass) {
     const letterIndices = [];
     for (let i = 0; i < word.length; i++) {
@@ -436,17 +438,20 @@
   }
 
   function formatSentence(sentence, isMasked, rng) {
-    const widened = widenWordSpaces(sentence);
-    const parts = widened.split(/( +|-)/);
+    const parts = sentence.split(/( +)/);
     let wordIndex = 0;
 
     return parts.map(part => {
-      if (/^[a-zA-Z.,!?]+$/.test(part)) {
+      if (/^ +$/.test(part)) {
+        return `<span style="display:inline-block;width:${part.length * 0.55}em;"></span>`;
+      }
+      if (/^[a-zA-Z.,!?-]+$/.test(part)) {
         const blankClass = (wordIndex % 2 === 0) ? "blank-1" : "blank-2";
         wordIndex++;
-        return isMasked ? maskWord(part, rng, blankClass) : escapeHtml(part);
+        const content = isMasked ? maskWord(part, rng, blankClass) : escapeHtml(part);
+        return `<span class="word-unit">${content}</span>`;
       }
-      return escapeHtml(part);
+      return `<span class="word-unit">${escapeHtml(part)}</span>`;
     }).join("");
   }
 
