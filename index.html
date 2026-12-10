@@ -32,10 +32,31 @@
 
   body {
     margin: 0;
-    padding: 18px 14px 86px;
+    /* 上部の固定バーと被らないように padding-top を 76px に確保 */
+    padding: 76px 14px 86px;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
     background-color: var(--bg);
     color: var(--text);
+  }
+
+  /* 画面上部に固定するコントロールバー */
+  .top-controls {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 950;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 14px;
+    background: rgba(248, 250, 252, 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid #e2e8f0;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
   }
 
   .container {
@@ -44,15 +65,6 @@
     display: flex;
     flex-direction: column;
     gap: 14px;
-  }
-
-  .top-controls {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 4px;
   }
 
   .full-btn {
@@ -303,6 +315,12 @@
 </head>
 <body>
 
+<!-- 上部固定ボタンエリア -->
+<div class="top-controls">
+  <button type="button" class="full-btn" id="fullBtn">Full Text</button>
+  <button type="button" class="random-btn" id="randomBtn">Random</button>
+</div>
+
 <div class="container" id="scriptArea"></div>
 
 <button class="zoom-btn minus" id="fontMinusBtn" aria-label="縮小">－</button>
@@ -496,29 +514,13 @@
     }
   }
 
+  document.getElementById("fullBtn").addEventListener("click", showFullText);
+  document.getElementById("randomBtn").addEventListener("click", triggerRandom);
+
   function render() {
     applyFontScale();
     const area = document.getElementById("scriptArea");
     area.innerHTML = "";
-
-    const topControls = document.createElement("div");
-    topControls.className = "top-controls";
-
-    const fullBtn = document.createElement("button");
-    fullBtn.type = "button";
-    fullBtn.className = "full-btn";
-    fullBtn.textContent = "Full Text";
-    fullBtn.addEventListener("click", showFullText);
-
-    const randomBtn = document.createElement("button");
-    randomBtn.type = "button";
-    randomBtn.className = "random-btn";
-    randomBtn.textContent = "Random";
-    randomBtn.addEventListener("click", triggerRandom);
-
-    topControls.appendChild(fullBtn);
-    topControls.appendChild(randomBtn);
-    area.appendChild(topControls);
 
     const rng = mulberry32(syncState.seed);
 
